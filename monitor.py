@@ -150,8 +150,18 @@ def api_post(path, body, fingerprint):
         headers=headers,
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        payload = json.loads(response.read())
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read())
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            pass
+        raise RuntimeError(
+            f"{path}: HTTP {exc.code} {exc.reason}: {detail}"
+        ) from None
     if isinstance(payload, str):
         payload = json.loads(payload)
     return payload
@@ -436,6 +446,7 @@ def main():
             TimeoutError,
             json.JSONDecodeError,
             ValueError,
+            RuntimeError,
         ) as exc:
             last_error = exc
             log.warning("fallo consultando Booksy (intento %d/4): %s", attempt, exc)
