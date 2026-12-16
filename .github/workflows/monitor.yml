@@ -2,7 +2,7 @@ name: Booksy Covaleda watcher
 
 on:
   schedule:
-    - cron: "*/05 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       test:
