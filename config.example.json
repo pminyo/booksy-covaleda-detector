@@ -1,0 +1,25 @@
+{
+  "smtp": {
+    "host": "smtp.gmail.com",
+    "port": 465,
+    "user": "tucorreo@gmail.com",
+    "password": "CONTRASENA_DE_APLICACION",
+    "from": "tucorreo@gmail.com",
+    "to": ["tucorreo@gmail.com"]
+  },
+  "telegram": {
+    "bot_token": "",
+    "chat_id": ""
+  },
+  "booksy": {
+    "business_id": 167166,
+    "business_name": "El Rancho Babershop",
+    "staffer_id": 250855,
+    "staffer_name": "COVALEDA",
+    "service_variant_id": 2346173,
+    "service_name": "Corte de pelo",
+    "booking_url": "https://booksy.com/es-es/167166_el-rancho-babershop_barberia_48776_cornella-de-llobregat",
+    "lookahead_days": 7,
+    "timezone": "Europe/Madrid"
+  }
+}
