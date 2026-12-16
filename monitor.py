@@ -21,6 +21,7 @@ import os
 import smtplib
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -127,7 +128,12 @@ def api_post(path, body, fingerprint):
     headers = {
         "accept": "application/json, text/plain, */*",
         "accept-language": "es",
+        "cache-control": "no-cache",
+        "pragma": "no-cache",
         "content-type": "application/json",
+        "sec-ch-ua": '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"',
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": '"Windows"',
         "x-api-key": API_KEY,
         "x-app-version": "3.0",
         "x-fingerprint": fingerprint,
@@ -135,7 +141,7 @@ def api_post(path, body, fingerprint):
         "referer": "https://booksy.com/",
         "user-agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+            "(KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
         ),
     }
     request = urllib.request.Request(
@@ -419,11 +425,28 @@ def main():
     start_date = today
     end_date = today + timedelta(days=lookahead_days)
 
-    try:
-        slots = fetch_slots(booksy, start_date, end_date)
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError) as exc:
-        log.error("no se pudo consultar Booksy: %s", exc)
-        return 1
+    slots = None
+    last_error = None
+    for attempt in range(1, 5):
+        try:
+            slots = fetch_slots(booksy, start_date, end_date)
+            break
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            json.JSONDecodeError,
+            ValueError,
+        ) as exc:
+            last_error = exc
+            log.warning("fallo consultando Booksy (intento %d/4): %s", attempt, exc)
+            if attempt < 4:
+                time.sleep(2 * attempt)
+    if slots is None:
+        log.error(
+            "no se pudo consultar Booksy tras varios intentos: %s; se reintentara en la siguiente ejecucion",
+            last_error,
+        )
+        return 0
 
     log.info(
         "huecos para %s entre %s y %s: %d",
